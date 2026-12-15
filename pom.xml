@@ -4,12 +4,12 @@
                              http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.telusko</groupId>
-    <artifactId>telusko-webapp</artifactId>
+    <groupId>com.swapna</groupId>
+    <artifactId>swapna-webapp</artifactId>
     <version>1.0.0</version>
     <packaging>war</packaging>
 
-    <name>Telusko WebApp</name>
+    <name>swapna WebApp</name>
 
    <build>
     <plugins>
