@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Cloud Path — Interactive AWS Learning Hub</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ff9900;
+      --accent-hover: #f59e0b;
+      --accent-soft: rgba(255, 153, 0, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --info: #38bdf8;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(255, 153, 0, 0.08), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.07), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 7px;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(17, 24, 39, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 58ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.6rem;
+    }
+
+    .progress-top span:first-child {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-top span:last-child {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #fbbf24);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(255, 153, 0, 0.45);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 240px;
+      flex: 0 1 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3b4d6b;
+    }
+
+    .card.completed {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.05), var(--surface) 45%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--info);
+    }
+
+    .level {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .cli-box {
+      margin-top: 0.75rem;
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card.completed .check-btn {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .link-btn {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Quick Study Notes Modal / Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal h2 {
+      font-size: 1.3rem;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal ul {
+      padding-left: 1.2rem;
+      margin: 0.75rem 0 1rem;
+      color: #cbd5e1;
+    }
+
+    .modal li {
+      margin-bottom: 0.45rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-badge">AWS</span>
+        <span>Cloud Path Hub</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn" id="resetBtn" type="button" title="Reset completed modules">Reset Progress</button>
+        <button class="btn btn-primary" id="downloadBtn" type="button">Download .html</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">SELF-PACED CLOUD ROADMAP</span>
+        <h1>Learn core AWS services through clear guides &amp; CLI examples.</h1>
+        <p>
+          Filter by domain, search services, open concise study notes, and track which modules you have completed. Everything runs locally in your browser with zero setup.
+        </p>
+        <div class="nav-actions">
+          <button class="btn btn-primary" id="startNextBtn" type="button">Jump to Next Module</button>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>Course Completion</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="completedCount">0 of 8 modules completed</span>
+          <span>Saved in browser</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filter and search modules">
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Search IAM, S3, EC2, Lambda..." aria-label="Search AWS modules" />
+      </div>
+    </section>
+
+    <section class="grid" id="modulesGrid"></section>
+  </main>
+
+  <div class="drawer-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="pill" id="modalCategory"></span>
+          <h2 id="modalTitle" style="margin-top:0.4rem;"></h2>
+        </div>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close study guide">✕</button>
+      </div>
+      <p id="modalSummary" style="color:var(--muted);"></p>
+      <ul>
+        <li id="modalTip1"></li>
+        <li id="modalTip2"></li>
+        <li id="modalTip3"></li>
+      </ul>
+      <div class="cli-box" id="modalCli"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>AWS Cloud Path Hub — Standalone single-file learning guide</span>
+    <span>Tip: Always set billing alerts and clean up test resources after labs.</span>
+  </footer>
+
+  <script>
+    const MODULES = [
+      {
+        id: "iam",
+        title: "IAM — Identity & Access Management",
+        category: "Security",
+        level: "Foundations",
+        summary: "Control who can authenticate (Users/Roles) and what actions they can perform on which resources (Policies).",
+        cli: "aws iam list-users --output table",
+        notes: [
+          "Enable MFA on the root account and avoid using root credentials for daily work.",
+          "Prefer IAM Roles with temporary credentials over long-lived access keys.",
+          "Apply least-privilege permissions and test access with IAM Policy Simulator."
+        ]
+      },
+      {
+        id: "vpc",
+        title: "Amazon VPC — Networking Basics",
+        category: "Networking",
+        level: "Foundations",
+        summary: "Isolate cloud resources in a virtual network using CIDR blocks, public/private subnets, route tables, and security groups.",
+        cli: "aws ec2 describe-vpcs --query 'Vpcs[].{VpcId:VpcId,Cidr:CidrBlock}'",
+        notes: [
+          "Security groups are stateful (return traffic is allowed automatically); NACLs are stateless.",
+          "Place databases and internal apps in private subnets; use NAT gateways for outbound updates.",
+          "Avoid overlapping CIDR ranges if you plan to peer VPCs or connect on-premises networks."
+        ]
+      },
+      {
+        id: "ec2",
+        title: "Amazon EC2 — Virtual Servers",
+        category: "Compute",
+        level: "Foundations",
+        summary: "Launch resizable compute instances, choose AMIs and instance families, and manage SSH/Session Manager access.",
+        cli: "aws ec2 describe-instances --query 'Reservations[].Instances[].{Id:InstanceId,State:State.Name,Type:InstanceType}'",
+        notes: [
+          "Match instance families to workload traits: general purpose (m), compute-optimized (c), or memory-optimized (r).",
+          "Use IAM instance profiles instead of storing API keys on the instance.",
+          "Pair with Auto Scaling Groups and Application Load Balancers for high availability."
+        ]
+      },
+      {
+        id: "s3",
+        title: "Amazon S3 — Object Storage",
+        category: "Storage",
+        level: "Foundations",
+        summary: "Store and retrieve durable objects in buckets with versioning, lifecycle policies, encryption, and access controls.",
+        cli: "aws s3 ls",
+        notes: [
+          "Keep Block Public Access enabled unless you intentionally host public static assets.",
+          "Use lifecycle rules to transition infrequently accessed data to cheaper storage classes.",
+          "Enable versioning to protect against accidental overwrites or deletions."
+        ]
+      },
+      {
+        id: "rds",
+        title: "Amazon RDS — Managed Relational DBs",
+        category: "Database",
+        level: "Intermediate",
+        summary: "Provision, patch, back up, and scale PostgreSQL, MySQL, or MariaDB instances without manual OS maintenance.",
+        cli: "aws rds describe-db-instances --query 'DBInstances[].{Id:DBInstanceIdentifier,Engine:Engine,Status:DBInstanceStatus}'",
+        notes: [
+          "Enable Multi-AZ deployments for automatic failover across Availability Zones in production.",
+          "Use Read Replicas to offload heavy read queries from your primary database.",
+          "Keep RDS instances in private subnets and restrict ingress to the app security group."
+        ]
+      },
+      {
+        id: "lambda",
+        title: "AWS Lambda — Serverless Functions",
+        category: "Compute",
+        level: "Intermediate",
+        summary: "Run event-driven code without provisioning servers, paying only for execution duration and requests.",
+        cli: "aws lambda list-functions --query 'Functions[].{Name:FunctionName,Runtime:Runtime,Memory:MemorySize}'",
+        notes: [
+          "Keep functions stateless and store session or persistent state in S3, DynamoDB, or RDS.",
+          "Tune memory allocation—it also scales CPU proportionally and affects execution time.",
+          "Monitor cold starts, timeouts, and concurrent execution limits in CloudWatch."
+        ]
+      },
+      {
+        id: "dynamodb",
+        title: "Amazon DynamoDB — NoSQL Key-Value DB",
+        category: "Database",
+        level: "Intermediate",
+        summary: "Build low-latency key-value and document applications with single-digit millisecond performance at scale.",
+        cli: "aws dynamodb list-tables",
+        notes: [
+          "Design partition keys carefully to distribute requests evenly and avoid hot partitions.",
+          "Use On-Demand mode for unpredictable traffic or Provisioned capacity with auto scaling.",
+          "Model access patterns upfront rather than writing ad-hoc relational joins."
+        ]
+      },
+      {
+        id: "cloudwatch",
+        title: "Amazon CloudWatch — Monitoring & Alarms",
+        category: "Operations",
+        level: "Foundations",
+        summary: "Collect metrics, centralize application logs, and trigger alarms when thresholds or error rates spike.",
+        cli: "aws cloudwatch describe-alarms --state-value ALARM",
+        notes: [
+          "Set up billing and cost anomaly alarms early so unexpected usage is caught fast.",
+          "Correlate CloudWatch Logs insights with metrics and alarms for faster root-cause analysis.",
+          "Tag resources consistently by project, owner, and environment for clear cost tracking."
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "aws_cloud_path_completed_v1";
+    let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeCategory = "All";
+    let searchQuery = "";
+
+    const categories = ["All", ...new Set(MODULES.map(m => m.category))];
+
+    const tabsEl = document.getElementById("categoryTabs");
+    const gridEl = document.getElementById("modulesGrid");
+    const searchEl = document.getElementById("searchInput");
+    const progressPercentEl = document.getElementById("progressPercent");
+    const progressBarEl = document.getElementById("progressBar");
+    const completedCountEl = document.getElementById("completedCount");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = MODULES.length;
+      const done = completed.size;
+      const pct = Math.round((done / total) * 100);
+      progressPercentEl.textContent = `${pct}%`;
+      progressBarEl.style.width = `${pct}%`;
+      completedCountEl.textContent = `${done} of ${total} modules completed`;
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tab ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderTabs();
+          renderModules();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function openStudyModal(mod) {
+      document.getElementById("modalCategory").textContent = `${mod.category} • ${mod.level}`;
+      document.getElementById("modalTitle").textContent = mod.title;
+      document.getElementById("modalSummary").textContent = mod.summary;
+      document.getElementById("modalTip1").textContent = mod.notes[0];
+      document.getElementById("modalTip2").textContent = mod.notes[1];
+      document.getElementById("modalTip3").textContent = mod.notes[2];
+      document.getElementById("modalCli").textContent = mod.cli;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeStudyModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    function renderModules() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = MODULES.filter(m => {
+        const matchesCat = activeCategory === "All" || m.category === activeCategory;
+        const matchesSearch =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q) ||
+          m.summary.toLowerCase().includes(q) ||
+          m.cli.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      gridEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="empty-state">No AWS modules match your filter. Try clearing your search or selecting "All".</div>`;
+        return;
+      }
+
+      filtered.forEach(mod => {
+        const isDone = completed.has(mod.id);
+        const card = document.createElement("article");
+        card.className = `card ${isDone ? "completed" : ""}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="pill">${mod.category}</span>
+              <span class="level">${mod.level}</span>
+            </div>
+            <h3>${mod.title}</h3>
+            <p>${mod.summary}</p>
+            <div class="cli-box" title="Example AWS CLI command">${mod.cli}</div>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="check-btn" data-id="${mod.id}">
+              <span>${isDone ? "✓ Completed" : "Mark Complete"}</span>
+            </button>
+            <button type="button" class="link-btn" data-notes="${mod.id}">Study Notes →</button>
+          </div>
+        `;
+
+        card.querySelector(".check-btn").addEventListener("click", () => {
+          if (completed.has(mod.id)) {
+            completed.delete(mod.id);
+          } else {
+            completed.add(mod.id);
+          }
+          saveProgress();
+          renderModules();
+        });
+
+        card.querySelector(".link-btn").addEventListener("click", () => openStudyModal(mod));
+        gridEl.appendChild(card);
+      });
+    }
+
+    function downloadSelfAsHtml() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "aws-cloud-path-hub.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    searchEl.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderModules();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      completed.clear();
+      saveProgress();
+      renderModules();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", downloadSelfAsHtml);
+
+    document.getElementById("startNextBtn").addEventListener("click", () => {
+      const next = MODULES.find(m => !completed.has(m.id)) || MODULES[0];
+      openStudyModal(next);
+    });
+
+    closeModalBtn.addEventListener("click", closeStudyModal);
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closeStudyModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeStudyModal();
+    });
+
+    renderTabs();
+    renderModules();
+    updateProgressUI();
+  </script>
+</body>
+</html>
